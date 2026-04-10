@@ -133,10 +133,10 @@ export component AppWindow inherits Window {
     
     in-out property <bool> ext_pdf: true;
     in-out property <bool> ext_office: false; 
-    in-out property <bool> ext_txt: false;
-    in-out property <bool> ext_csv: false;
-    in-out property <bool> ext_json: false;
-    in-out property <bool> ext_html: false;
+    in-out property <bool> ext_txt: true;
+    in-out property <bool> ext_csv: true;
+    in-out property <bool> ext_json: true;
+    in-out property <bool> ext_html: true;
     
     in-out property <int> max_size_mb: 50;
     in-out property <bool> is_pro: false;
@@ -147,6 +147,7 @@ export component AppWindow inherits Window {
     callback save_settings();
     callback toggle_settings();
     callback open_pro_link();
+    callback open_index_dir();
 
     VerticalLayout {
         padding: 24px;
@@ -371,13 +372,35 @@ export component AppWindow inherits Window {
                     padding: 32px;
                     
                     HorizontalLayout {
+                        alignment: space-between;
                         Text {
                             text: "Configuration Settings";
                             font-size: 26px;
                             font-weight: 900;
                             color: white;
                         }
-                        Rectangle {}
+                        
+                        Rectangle {
+                            width: 160px;
+                            height: 32px;
+                            background: #334155;
+                            border-radius: 8px;
+                            y: (parent.height - self.height) / 2;
+                            
+                            TouchArea {
+                                clicked => { open_index_dir() }
+                                mouse-cursor: pointer;
+                            }
+                            
+                            Text {
+                                text: "📂 Open Index Folder";
+                                color: #94a3b8;
+                                font-size: 12px;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
                     }
                     
                     VerticalLayout {

@@ -96,13 +96,24 @@ impl Default for AppConfig {
 }
 
 pub fn load_config() -> AppConfig {
+    // 1. Check for LOCAL config first (optimal for dev and portable use)
+    let local_config = Path::new("config.json");
+    if local_config.exists() {
+        if let Ok(content) = fs::read_to_string(local_config) {
+            if let Ok(config) = serde_json::from_str::<AppConfig>(&content) {
+                println!("📂 Using LOCAL configuration: {:?}", local_config);
+                return config;
+            }
+        }
+    }
+
+    // 2. Fallback to STANDARD AppData directory
     if let Ok(config_dir) = get_config_dir() {
         let config_path = config_dir.join("config.json");
         if config_path.exists() {
             if let Ok(content) = fs::read_to_string(&config_path) {
-                // Try parsing standard
                 if let Ok(mut config) = serde_json::from_str::<AppConfig>(&content) {
-                    // Backwards compatibility for old config
+                    // Backwards compatibility
                     if let Ok(json_val) = serde_json::from_str::<serde_json::Value>(&content) {
                         if let Some(old_folder) = json_val.get("docs_folder").and_then(|v| v.as_str()) {
                             if !old_folder.is_empty() && config.docs_folders.is_empty() {

@@ -27,6 +27,7 @@ impl LanceStorage {
         let (db, table) = rt.block_on(async {
             // L'URI est un dossier local pour lancedb en mode embarqué
             let uri = db_path.to_string_lossy().to_string();
+            println!("📂 Opening LanceDB storage at: {}", uri);
             let db = connect(&uri).execute().await?;
 
             let table_names = db.table_names().execute().await?;

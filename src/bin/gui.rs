@@ -223,16 +223,51 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ui.on_sync({
         let ui_handle = ui.as_weak();
         let index_inner = Arc::clone(&current_index);
+        let folders_model_sync = folders_model.clone();
         
         move || {
             let ui = ui_handle.unwrap();
             
+            // 1. Collect CURRENT UI state instead of loading from disk
+            // This ensures Sync works even if user hasn't clicked "Save Settings" yet.
+            let mut sync_config = load_config(); 
+            
+            let mut folders = Vec::new();
+            for i in 0..folders_model_sync.row_count() {
+                if let Some(f) = folders_model_sync.row_data(i) {
+                    folders.push(f.to_string());
+                }
+            }
+            sync_config.docs_folders = folders;
+            sync_config.max_file_size_mb = ui.get_max_size_mb() as u32;
+            sync_config.license_key = ui.get_license_key().to_string();
+            
+            let mut exts = Vec::new();
+            if ui.get_ext_pdf() { exts.push("pdf".to_string()); }
+            if ui.get_ext_txt() { 
+                exts.push("txt".to_string()); exts.push("md".to_string()); 
+                exts.push("eml".to_string()); exts.push("msg".to_string()); 
+            }
+            if ui.get_ext_office() { 
+                exts.push("docx".to_string()); exts.push("xlsx".to_string()); 
+                exts.push("pptx".to_string()); 
+            }
+            if ui.get_ext_csv() { exts.push("csv".to_string()); }
+            if ui.get_ext_json() { 
+                exts.push("json".to_string()); exts.push("yaml".to_string()); 
+                exts.push("yml".to_string()); 
+            }
+            if ui.get_ext_html() { 
+                exts.push("html".to_string()); exts.push("htm".to_string()); 
+            }
+            sync_config.allowed_extensions = exts;
+
             ui.set_syncing(true);
             ui.set_status("Analyzing files...".into());
             
             let ui_handle_thread = ui.as_weak();
             let index_inner_thread = Arc::clone(&index_inner);
-            let config_thread = load_config(); // Re-charger la config fraîche
+            let config_thread = sync_config; 
 
             std::thread::spawn(move || {
                 let result = lemantiq::sync_directories(&config_thread);
@@ -244,7 +279,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             Ok((added, skipped, deleted)) => {
                                 ui.set_status(slint::format!("Success: +{} added, {} skipped, -{} deleted", added, skipped, deleted));
                                 
-                                // Recharger l'index après sync avec un chemin possédé
+                                // Recharger l'index après sync
                                 if let Ok(idx) = LoadedIndex::load(&index_path_thread) {
                                     *index_inner_thread.write().unwrap() = Some(idx);
                                 }
@@ -270,6 +305,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ui.on_open_pro_link(|| {
         if let Err(e) = open::that("https://lemantiq.com/pricing") {
             eprintln!("Failed to open browser: {}", e);
+        }
+    });
+    
+    ui.on_open_index_dir(|| {
+        let config = load_config();
+        let path = Path::new(&config.index_folder);
+        if path.exists() {
+             let _ = open::that(path);
+        } else {
+             // Si le dossier n'existe pas encore (pas de sync), on ouvre le parent
+             if let Some(parent) = path.parent() {
+                 let _ = open::that(parent);
+             }
         }
     });
 

@@ -526,7 +526,10 @@ pub fn sync_directories(config: &crate::config::AppConfig) -> Result<(usize, usi
     
     for folder in &config.docs_folders {
         let dir_path = Path::new(folder);
-        if !dir_path.exists() { continue; }
+        if !dir_path.exists() { 
+            println!("⚠️ Folder does not exist: {}", folder);
+            continue; 
+        }
 
         println!("🔄 Synchronizing directory: {}", dir_path.display());
 
@@ -534,16 +537,19 @@ pub fn sync_directories(config: &crate::config::AppConfig) -> Result<(usize, usi
         let dir_scope = clean_windows_path(&abs_dir.to_string_lossy());
         all_dir_scopes.push(dir_scope);
 
+        let mut files_checked_in_this_folder = 0;
         for entry in WalkDir::new(dir_path).into_iter().filter_map(|e| e.ok()) {
             let path = entry.path();
             
             if !path.is_file() {
                 continue;
             }
+            files_checked_in_this_folder += 1;
 
             // Vérifier la taille
             if let Ok(metadata) = path.metadata() {
                 if metadata.len() > max_size_bytes {
+                    println!("⏭️ Skipping too large file: {}", path.display());
                     continue; // Skip file if too large
                 }
             }
@@ -565,6 +571,7 @@ pub fn sync_directories(config: &crate::config::AppConfig) -> Result<(usize, usi
             };
             
             if !is_supported {
+                // Log only occasionally or for specific interesting extensions to avoid spamming
                 continue;
             }
             
@@ -573,11 +580,14 @@ pub fn sync_directories(config: &crate::config::AppConfig) -> Result<(usize, usi
                 continue;
             }
 
+            println!("📝 Found new file to index: {}", path_str);
             to_add.push((abs_path, extension, path_str));
         }
+        println!("📂 Finished scanning folder: {} (found {} total files)", folder, files_checked_in_this_folder);
     }
 
     if !config.is_pro() && found_files_in_all_dirs.len() > 50 {
+        println!("🛑 Quota reached: {} files found, limit is 50 for Free Edition.", found_files_in_all_dirs.len());
         return Err(anyhow::Error::msg("QUOTA_REACHED"));
     }
 
@@ -596,7 +606,15 @@ pub fn sync_directories(config: &crate::config::AppConfig) -> Result<(usize, usi
     let delta_path_base = index_path.to_path_buf();
     let writer_handle = std::thread::spawn(move || -> Result<usize> {
         let mut count = 0;
-        let storage = crate::storage::LanceStorage::new(&delta_path_base).expect("storage");
+        println!("💾 Writer thread started for index: {}", delta_path_base.display());
+        
+        let storage = match crate::storage::LanceStorage::new(&delta_path_base) {
+            Ok(s) => s,
+            Err(e) => {
+                eprintln!("❌ Writer thread: Failed to open storage: {}", e);
+                return Err(e);
+            }
+        };
             
         while let Ok(entries) = receiver.recv() {
             let mut b_docs = Vec::new();
@@ -612,9 +630,14 @@ pub fn sync_directories(config: &crate::config::AppConfig) -> Result<(usize, usi
                 }
             }
             if !b_docs.is_empty() {
-                storage.insert_batch(b_docs, b_chunks, b_vectors).unwrap();
+                if let Err(e) = storage.insert_batch(b_docs, b_chunks, b_vectors) {
+                    eprintln!("❌ Writer thread: Failed to insert batch: {}", e);
+                    return Err(e);
+                }
+                println!("💾 Committed batch of {} chunks (Total: {})", count, count);
             }
         }
+        println!("💾 Writer thread finished. Total chunks added: {}", count);
         Ok(count)
     });
 
@@ -648,9 +671,11 @@ pub fn sync_directories(config: &crate::config::AppConfig) -> Result<(usize, usi
 
     drop(sender);
 
-    // Wait for writer to finish
-    if let Ok(Ok(count)) = writer_handle.join() {
-        added_files = count;
+    // Wait for writer to finish and propagate errors
+    match writer_handle.join() {
+        Ok(Ok(count)) => added_files = count,
+        Ok(Err(e)) => return Err(e),
+        Err(_) => return Err(anyhow::anyhow!("Writer thread panicked")),
     }
 
     // 3. Detect Deletions & Moves

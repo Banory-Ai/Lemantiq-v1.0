@@ -1,0 +1,37 @@
+# Rust
+/target
+/debug
+/release
+*.pdb
+*.llvbc
+*.llvbi
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Lemantiq - Bases de données et Index locaux (IMPORTANT)
+# On ne pousse JAMAIS les index locaux ou les fichiers de données sur GitHub
+/docs_index/
+/lemantiq_index/
+/mon_index/
+/my_index/
+*.db
+*.lancedb
+*.sqlite
+*.log
+config.json
+
+# ONNX / Modèles (Peuvent être longs à pousser, généralement gérés par LFS ou téléchargés au runtime)
+/onnx/
+*.onnx
+tokenizer.json
+
+# Fichiers temporaires
+/tmp/
+.gemini/
+/Output/
+

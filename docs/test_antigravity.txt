@@ -1,0 +1,2 @@
+﻿Antigravity est une IA de codage puissante capable d'optimiser Rust et LanceDB.
+Antigravity est une IA de codage puissante capable d'optimiser Rust et LanceDB. Elle utilise les dernières technologies pour transformer le développement web et logiciel en une expérience fluide et magique.

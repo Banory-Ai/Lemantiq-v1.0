@@ -1,0 +1,15 @@
+[env]
+PROTOC = "c:/Users/gaelm/Downloads/lemantiq-v1.0.0-main/.tools/protoc/bin/protoc.exe"
+
+[net]
+git-fetch-with-cli = true
+retry = 20
+
+[http]
+timeout = 600
+low-speed-limit = 0
+multiplexing = false
+check-revocation = false
+
+[registry]
+global-endpoint-kind = "git"

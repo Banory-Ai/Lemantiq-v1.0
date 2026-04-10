@@ -1,0 +1,84 @@
+[package]
+name = "lemantiq"
+version = "1.0.0"
+edition = "2021"
+authors = ["Lemantiq Contributors"]
+description = "Fast, offline semantic search for developers"
+license = "MIT"
+repository = "https://github.com/lemantiq/lemantiq"
+
+[features]
+default = ["multilingual"]  
+multilingual = ["ort", "tokenizers", "lazy_static", "ndarray"]
+
+[lib]
+name = "lemantiq"
+path = "src/lib.rs"
+
+[[bin]]
+name = "lemantiq"
+path = "src/bin/lemantiq.rs"
+
+[[bin]]
+name = "extract_rust"
+path = "src/bin/extract_rust.rs"
+
+[[bin]]
+name = "lemantiq-gui"
+path = "src/bin/gui.rs"
+
+[dependencies]
+slint = "1.5"
+# Core dependencies
+anyhow = "1.0"
+clap = { version = "4.4", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_with = "3.0"
+serde_bytes = "0.11"
+walkdir = "2.4" 
+regex-automata = "0.4"
+regex = "1.10"
+unicode-segmentation = "1.12"
+zstd = "0.13"
+blake3 = "1.5"
+pdfium-render = "0.8"      # PDF (moteur Chrome)
+docx-rs = "0.4"            # DOCX
+calamine = "0.26"          # XLSX
+rustypptx = "0.1"          # PPTX
+pulldown-cmark = "0.10"    # Markdown
+csv = "1.3"                # CSV
+html2text = "0.12"         # HTML
+mail-parser = "0.9"        # EML
+# msg_parser = "0.1"         # MSG
+serde_yaml = "0.9"         # YAML
+uuid = { version = "1.6", features = ["v4"] }
+notify = "6.1.1"
+directories = "5.0"
+open = "5.3"
+
+# Multilingual dependencies
+ort = { version = "2.0.0-rc.10", optional = true }
+tokenizers = { version = "0.15", optional = true }
+ndarray = { version = "0.16", optional = true }
+lazy_static = { version = "1.4", optional = true }
+
+# Existing Lemantiq dependencies
+bincode = "1.3"
+byteorder = "1.4"
+memmap2 = "0.9"
+rayon = "1.8"
+lancedb = "0.4.2"
+arrow = "51.0.0"
+arrow-array = "51.0.0"
+arrow-schema = "51.0.0"
+tokio = { version = "1.37", features = ["rt-multi-thread"] }
+futures = "0.3"
+rfd = "0.14"
+
+[patch.crates-io]
+esaxx-rs = { path = "patches/esaxx-rs" }
+
+[build-dependencies]
+slint-build = "1.5"
+embed-resource = "2.5"

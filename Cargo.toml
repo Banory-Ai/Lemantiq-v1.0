@@ -10,6 +10,7 @@ repository = "https://github.com/lemantiq/lemantiq"
 [features]
 default = ["multilingual"]  
 multilingual = ["ort", "tokenizers", "lazy_static", "ndarray"]
+gpu = ["multilingual", "ort/directml"]
 
 [lib]
 name = "lemantiq"

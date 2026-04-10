@@ -25,10 +25,9 @@
 *.log
 config.json
 
-# ONNX / Modèles (Peuvent être longs à pousser, généralement gérés par LFS ou téléchargés au runtime)
-/onnx/
-*.onnx
+# ONNX / Modèles (Gérés par Git LFS)
 tokenizer.json
+
 
 # Fichiers temporaires
 /tmp/

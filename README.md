@@ -1,6 +1,6 @@
 # Lemantiq - Local & Multilingual Hybrid Search Platform (v1)
 
-**Lemantiq** is a high-precision search engine designed to index and query your documents (PDF, DOCX, XLSX, TXT, PPTX, Markdown, Emails, JSON/YAML, etc.) with the power of AI, all **100% offline**.
+**Lemantiq** is a high-precision search engine designed to index and retrieve relevant documents (PDF, DOCX, XLSX, TXT, PPTX, Markdown, Emails, JSON/YAML, etc.) with the power of AI, all **100% offline**.
 
 ---
 

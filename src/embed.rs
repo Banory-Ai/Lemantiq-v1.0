@@ -17,8 +17,14 @@ pub mod multilm {
 
         static ref SESSION: Mutex<Session> = Mutex::new({
             let bytes = include_bytes!("../onnx/multilingual/model.q8.onnx");
-            Session::builder().unwrap()
-                .commit_from_memory(bytes).unwrap()
+            let builder = Session::builder().unwrap();
+            
+            #[cfg(feature = "gpu")]
+            let builder = builder.with_execution_providers([
+                ort::execution_providers::DirectMLExecutionProvider::default().build()
+            ]).unwrap();
+
+            builder.commit_from_memory(bytes).unwrap()
         });
     }
 
